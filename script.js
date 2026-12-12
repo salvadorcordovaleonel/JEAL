@@ -77,7 +77,7 @@ const CEL = [
 ];
 
 /* ============================================================
-   CÓDIGO DE LA PÁGINA (no hace falta tocarlo)
+  CÓDIGO DE LA PÁGINA (no hace falta tocarlo)
    ============================================================ */
 
 // ===== Menú móvil =====
