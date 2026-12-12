@@ -10,9 +10,12 @@
 // Nombres de celebración: dia-del-trabajador, 28-de-julio, halloween,
 //                         dia-del-minero, navidad, ano-nuevo
 // La galería usa la carpeta fotos/galeria/
+
+// Ejemplo: "2027-dia-del-trabajador": ["foto1.jpg", "foto2.jpg"],
 const FOTOS = {
-  // Ejemplo: "2027-dia-del-trabajador": ["foto1.jpg", "foto2.jpg"],
-  galeria: [],
+  "2027-dia-del-trabajador": ["foto1.jpg", "foto2.jpg", "foto3.jpg"],
+  "2027-halloween": ["foto1.jpg"],
+  galeria: ["planta1.jpg", "planta2.jpg"],
 };
 
 // ===== OFERTAS LABORALES =====
