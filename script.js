@@ -71,12 +71,12 @@ const JOBS = [
 // [nombre, fecha, nombre de carpeta]
 const YEARS = [2027, 2028, 2029, 2030];
 const CEL = [
+  ["Año Nuevo", "1 de enero", "ano-nuevo"],
   ["Día del Trabajador", "1 de mayo", "dia-del-trabajador"],
   ["28 de julio", "Fiestas Patrias,", "28-de-julio"],
   ["Halloween", "31 de octubre", "halloween"],
   ["Día del Minero", "5 de diciembre", "dia-del-minero"],
   ["Navidad", "25 de diciembre", "navidad"],
-  ["Año Nuevo", "1 de enero", "ano-nuevo"],
 ];
 
 // ===== LIBRO DE RECLAMACIONES =====
