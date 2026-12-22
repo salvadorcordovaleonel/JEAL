@@ -5,8 +5,8 @@
 // ===== CONEXIÓN CON SUPABASE (cuentas de trabajadores y reclamos) =====
 // Project URL y Publishable key: Supabase > botón "Connect" o Project Settings > API Keys.
 // NUNCA pegues aquí la "Secret key" ni la "Direct connection string".
-const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
-const SUPABASE_KEY = "sb_publishable_TU-CLAVE";
+const SUPABASE_URL = "https://kxpnqmvbggtbpsfjnijj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KdQku-Q1-Uvg4rUkY44cYw_Q9RWnktB";
 
 // ===== FOTOS =====
 // 1) Crea la carpeta "fotos" junto a index.html.
