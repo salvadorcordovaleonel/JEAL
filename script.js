@@ -2,15 +2,18 @@
   ZONA DEL ADMINISTRADOR: aquí se cambia el contenido de la web
    ============================================================ */
 
-// ===== FOTOS =====
-// 1) Crea una carpeta "fotos" junto a index.html.
-// 2) Dentro, una carpeta por cada celebración, con este nombre: AÑO-celebración
-//    Ejemplo: fotos/2027-dia-del-trabajador/
-// 3) Copia las fotos ahí y escribe sus nombres en la lista de abajo.
-// Nombres de celebración: dia-del-trabajador, 28-de-julio, halloween,
-//                         dia-del-minero, navidad, ano-nuevo
-// La galería usa la carpeta fotos/galeria/
+// ===== CONEXIÓN CON SUPABASE (cuentas de trabajadores y reclamos) =====
+// Project URL y Publishable key: Supabase > botón "Connect" o Project Settings > API Keys.
+// NUNCA pegues aquí la "Secret key" ni la "Direct connection string".
+const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
+const SUPABASE_KEY = "sb_publishable_TU-CLAVE";
 
+// ===== FOTOS =====
+// 1) Crea la carpeta "fotos" junto a index.html.
+// 2) Dentro, una carpeta por celebración: AÑO-celebración. Ejemplo: fotos/2027-halloween
+// 3) Copia las fotos ahí y escribe sus nombres en la lista de abajo.
+// Celebraciones: dia-del-trabajador, 28-de-julio, halloween, dia-del-minero, navidad, ano-nuevo
+// La galería usa la carpeta fotos/galeria/
 const FOTOS = {
   // Ejemplo: "2027-dia-del-trabajador": ["foto1.jpg", "foto2.jpg"],
   galeria: [],
@@ -66,15 +69,20 @@ const JOBS = [
 
 // ===== CELEBRACIONES =====
 // [nombre, fecha, nombre de carpeta]
-const YEARS = [2027, 2028, 2029];
+const YEARS = [2027, 2028, 2029, 2030];
 const CEL = [
   ["Día del Trabajador", "1 de mayo", "dia-del-trabajador"],
   ["28 de julio", "Fiestas Patrias,", "28-de-julio"],
   ["Halloween", "31 de octubre", "halloween"],
-  ["Día del Minero", "", "dia-del-minero"],
+  ["Día del Minero", "5 de diciembre", "dia-del-minero"],
   ["Navidad", "25 de diciembre", "navidad"],
   ["Año Nuevo", "1 de enero", "ano-nuevo"],
 ];
+
+// ===== LIBRO DE RECLAMACIONES =====
+const RECLAMOS = {
+  areas: ["Comedor", "Cocina", "Servicios higiénicos", "Dormitorios", "Transporte", "Seguridad", "Otro"],
+};
 
 /* ============================================================
   CÓDIGO DE LA PÁGINA (no hace falta tocarlo)
@@ -106,32 +114,38 @@ function ampliar(src) {
   lb.classList.add("on");
 }
 
-// ===== Celebraciones por año =====
-const yt = document.getElementById("years");
-const cb = document.getElementById("celeb");
-YEARS.forEach((y, i) => {
-  const t = document.createElement("button");
-  t.className = "tab";
-  t.role = "tab";
-  t.textContent = y;
-  t.setAttribute("aria-selected", i === 0);
-  yt.appendChild(t);
+// ===== Celebraciones por año (se desliza para cambiar de año) =====
+const anios = document.getElementById("celeb");
+const anioTxt = document.getElementById("anioActual");
+const anioPrev = document.getElementById("anioPrev");
+const anioNext = document.getElementById("anioNext");
 
+YEARS.forEach((y) => {
   const p = document.createElement("div");
-  p.className = "panel cgrid";
-  p.id = "y" + y;
-  p.hidden = i !== 0;
-  p.innerHTML = CEL.map((c) => {
-    const fecha = c[1] && c[1].endsWith(",") ? c[1] + " " + y : c[1] ? c[1] + " de " + y : y;
-    return `<div class="cel"><h3>${c[0]}<small>${fecha}</small></h3><div class="photos" data-key="${y}-${c[2]}"></div></div>`;
+  p.className = "anio cgrid";
+  p.innerHTML = CEL.map(([nombre, fecha, carpeta]) => {
+    const texto = fecha && fecha.endsWith(",") ? fecha + " " + y : fecha ? fecha + " de " + y : y;
+    return `<div class="cel"><h3>${nombre}<small>${texto}</small></h3><div class="photos" data-key="${y}-${carpeta}"></div></div>`;
   }).join("");
-  cb.appendChild(p);
-
-  t.onclick = () => {
-    yt.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === t));
-    cb.querySelectorAll(".panel").forEach((x) => (x.hidden = x.id !== "y" + y));
-  };
+  anios.appendChild(p);
 });
+
+let anioIdx = 0;
+function mostrarAnio(i) {
+  anioIdx = Math.max(0, Math.min(YEARS.length - 1, i));
+  anioTxt.textContent = YEARS[anioIdx];
+  anioPrev.disabled = anioIdx === 0;
+  anioNext.disabled = anioIdx === YEARS.length - 1;
+}
+function irAnio(i) {
+  anios.scrollTo({ left: i * anios.clientWidth, behavior: "smooth" });
+}
+anioPrev.onclick = () => irAnio(anioIdx - 1);
+anioNext.onclick = () => irAnio(anioIdx + 1);
+anios.addEventListener("scroll", () =>
+  mostrarAnio(Math.round(anios.scrollLeft / anios.clientWidth))
+);
+mostrarAnio(0);
 
 // ===== Cargar fotos desde las carpetas =====
 document.querySelectorAll(".photos[data-key]").forEach((box) => {
@@ -144,6 +158,7 @@ document.querySelectorAll(".photos[data-key]").forEach((box) => {
     im.src = src;
     im.alt = "Foto de " + key;
     im.loading = "lazy";
+    im.onerror = () => d.remove();
     im.onclick = () => ampliar(src);
     d.appendChild(im);
     box.appendChild(d);
@@ -215,3 +230,120 @@ function addJob(j) {
   jobsBox.appendChild(d);
 }
 JOBS.forEach(addJob);
+
+// ===== Libro de reclamaciones (solo trabajadores con cuenta) =====
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const rcBloq = document.getElementById("rcBloqueado");
+const rcOk = document.getElementById("rcFormulario");
+const loginForm = document.getElementById("loginForm");
+const loginMsg = document.getElementById("loginMsg");
+const rcForm = document.getElementById("reclamoForm");
+const rcEstado = document.getElementById("rcEstado");
+const rcEnviar = document.getElementById("rcEnviar");
+
+RECLAMOS.areas.forEach((a) => {
+  const o = document.createElement("option");
+  o.value = o.textContent = a;
+  rcForm.elements.area.appendChild(o);
+});
+
+// Muestra el formulario solo si hay una sesión válida
+function mostrar(sesion) {
+  rcBloq.hidden = !!sesion;
+  rcOk.hidden = !sesion;
+  if (sesion) document.getElementById("rcUsuario").textContent = sesion.user.email;
+}
+
+async function revisarSesion() {
+  const { data } = await db.auth.getSession();
+  let sesion = data.session;
+  if (sesion) {
+    // Comprueba en el servidor que la cuenta todavía existe y está activa
+    const { error } = await db.auth.getUser();
+    if (error) {
+      await db.auth.signOut();
+      sesion = null;
+    }
+  }
+  mostrar(sesion);
+}
+db.auth.onAuthStateChange((_evento, sesion) => mostrar(sesion));
+revisarSesion();
+
+// Iniciar sesión
+loginForm.onsubmit = async (e) => {
+  e.preventDefault();
+  loginMsg.className = "aviso full";
+  loginMsg.textContent = "Verificando...";
+  const f = loginForm.elements;
+  const { error } = await db.auth.signInWithPassword({
+    email: f.email.value.trim(),
+    password: f.password.value,
+  });
+  if (error) {
+    loginMsg.className = "aviso full error";
+    loginMsg.textContent =
+      "Acceso no permitido. Esta sección es solo para trabajadores de JE-AL con una cuenta activa.";
+  } else {
+    loginForm.reset();
+    loginMsg.textContent = "";
+  }
+};
+
+// Cerrar sesión
+document.getElementById("rcSalir").onclick = () => db.auth.signOut();
+
+// Enviar el reclamo
+rcForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const f = rcForm.elements;
+  rcEnviar.disabled = true;
+  rcEstado.className = "aviso full";
+  rcEstado.textContent = "Enviando...";
+
+  const { data } = await db.auth.getSession();
+  const sesion = data.session;
+  if (!sesion) {
+    rcEstado.className = "aviso full error";
+    rcEstado.textContent = "Tu sesión terminó. Inicia sesión otra vez.";
+    rcEnviar.disabled = false;
+    return;
+  }
+
+  let ruta = null;
+  const archivo = f.archivo.files[0];
+  if (archivo) {
+    if (archivo.size > 50 * 1024 * 1024) {
+      rcEstado.className = "aviso full error";
+      rcEstado.textContent = "El archivo pesa más de 50 MB. Usa uno más corto o más liviano.";
+      rcEnviar.disabled = false;
+      return;
+    }
+    const limpio = archivo.name.replace(/[^\w.\-]/g, "_");
+    ruta = sesion.user.id + "/" + Date.now() + "-" + limpio;
+    const { error } = await db.storage.from("evidencias").upload(ruta, archivo);
+    if (error) {
+      rcEstado.className = "aviso full error";
+      rcEstado.textContent = "No se pudo subir la foto o el video. Intenta de nuevo.";
+      rcEnviar.disabled = false;
+      return;
+    }
+  }
+
+  const { error } = await db.from("reclamos").insert({
+    nombre: f.nombre.value.trim() || null,
+    area: f.area.value,
+    motivo: f.motivo.value.trim(),
+    archivo: ruta,
+  });
+
+  if (error) {
+    rcEstado.className = "aviso full error";
+    rcEstado.textContent = "No se pudo enviar el reclamo. Intenta de nuevo o habla con el administrador.";
+  } else {
+    rcForm.reset();
+    rcEstado.className = "aviso full ok";
+    rcEstado.textContent = "Reclamo enviado. Gracias por avisarnos.";
+  }
+  rcEnviar.disabled = false;
+};

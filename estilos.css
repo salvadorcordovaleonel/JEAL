@@ -35,6 +35,9 @@
 * {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 70px;
@@ -117,7 +120,7 @@ nav a:focus-visible {
   padding: 0.4rem 0.7rem;
   font-size: 1.1rem;
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   #burger {
     display: block;
   }
@@ -217,10 +220,23 @@ nav a:focus-visible {
 .btn:hover {
   background: var(--ore);
 }
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 .btn:focus-visible,
-.tab:focus-visible {
+.flecha:focus-visible {
   outline: 3px solid var(--ore);
   outline-offset: 2px;
+}
+.btn.alt {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--sky);
+}
+.btn.alt:hover {
+  background: var(--sky);
+  color: #04111f;
 }
 section {
   padding: 4rem 1.4rem;
@@ -231,6 +247,11 @@ section.tint {
 .lead {
   max-width: 62ch;
   color: var(--muted);
+}
+.note {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0;
 }
 .grid {
   display: grid;
@@ -275,30 +296,55 @@ section.tint .card {
   display: block;
 }
 
-/* ===== Celebraciones y fotos ===== */
-.tabs {
+/* ===== Celebraciones: años deslizables ===== */
+.anio-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.4rem 0;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.4rem 0 0.6rem;
 }
-.tab {
+.anio-actual {
+  background: var(--ore);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.55rem 1.6rem;
+  min-width: 6.5rem;
+  text-align: center;
+}
+.flecha {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
   border: 2px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  padding: 0.55rem 1.1rem;
-  border-radius: 999px;
-  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 1;
   cursor: pointer;
-  font-size: 0.95rem;
 }
-.tab[aria-selected="true"] {
-  background: var(--ore);
+.flecha:hover:not(:disabled) {
   border-color: var(--ore);
-  color: #fff;
 }
-.panel[hidden] {
+.flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.anios {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.anios::-webkit-scrollbar {
   display: none;
+}
+.anio {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  padding: 0 0.1rem;
 }
 .cgrid {
   display: grid;
@@ -321,6 +367,8 @@ section.tint .card {
     sans-serif;
   color: var(--ore);
 }
+
+/* ===== Fotos ===== */
 .photos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -414,6 +462,64 @@ section.tint .card {
 }
 .job .info {
   font-size: 0.93rem;
+}
+
+/* ===== Libro de reclamaciones ===== */
+.reclamo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  max-width: 680px;
+  margin-top: 1.4rem;
+}
+.reclamo label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.reclamo .full {
+  grid-column: 1 / -1;
+}
+.reclamo input,
+.reclamo select,
+.reclamo textarea {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.aviso {
+  margin: 0;
+  font-weight: 600;
+  min-height: 1.4em;
+}
+.aviso.error {
+  color: #d9534f;
+}
+.aviso.ok {
+  color: #1e8a4c;
+}
+.enlace {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--sky);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .reclamo {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ===== Foto ampliada ===== */

@@ -34,6 +34,7 @@
         <a href="#celebraciones">Celebraciones</a>
         <a href="#galeria">Galería</a>
         <a href="#empleo">Empleo</a>
+        <a href="#reclamos">Reclamos</a>
         <a href="#contacto">Contacto</a>
       </nav>
     </header>
@@ -51,12 +52,6 @@
               concentradora de Andahuaylas, Apurímac.
             </p>
             <a class="btn" href="#proceso">Conoce nuestro proceso</a>
-            <a
-              class="btn"
-              href="#celebraciones"
-              style="background: transparent; border: 2px solid #fff"
-              >Ver celebraciones</a
-            >
           </div>
           <img src="JEAL.jpg" alt="Logo de JE-AL Enterprises Inc S.A.C." />
         </div>
@@ -143,8 +138,31 @@
           <p class="lead">
             Los momentos que compartimos como equipo, año por año.
           </p>
-          <div class="tabs" role="tablist" id="years"></div>
-          <div id="celeb"></div>
+          <div class="anio-nav">
+            <button
+              type="button"
+              class="flecha"
+              id="anioPrev"
+              aria-label="Año anterior"
+            >
+              ‹
+            </button>
+            <span class="anio-actual" id="anioActual" aria-live="polite"
+              >2027</span
+            >
+            <button
+              type="button"
+              class="flecha"
+              id="anioNext"
+              aria-label="Año siguiente"
+            >
+              ›
+            </button>
+          </div>
+          <p class="note">
+            Desliza hacia el lado o usa las flechas para ver otros años.
+          </p>
+          <div class="anios" id="celeb"></div>
         </div>
       </section>
 
@@ -170,8 +188,90 @@
         </div>
       </section>
 
+      <!-- ===== Libro de reclamaciones (solo trabajadores) ===== -->
+      <section class="tint" id="reclamos">
+        <div class="wrap">
+          <h2>Libro de reclamaciones</h2>
+
+          <!-- Lo que ve quien NO ha iniciado sesión -->
+          <div id="rcBloqueado">
+            <p class="lead">
+              Esta sección es <b>solo para trabajadores de JE-AL</b>. Inicia
+              sesión con la cuenta que te dio la empresa para enviar un reclamo.
+            </p>
+            <form id="loginForm" class="reclamo">
+              <label
+                >Correo<input
+                  type="email"
+                  name="email"
+                  required
+                  autocomplete="username"
+              /></label>
+              <label
+                >Contraseña<input
+                  type="password"
+                  name="password"
+                  required
+                  autocomplete="current-password"
+              /></label>
+              <div class="acciones full">
+                <button class="btn" type="submit">Iniciar sesión</button>
+              </div>
+              <p class="aviso full" id="loginMsg" role="alert"></p>
+            </form>
+          </div>
+
+          <!-- Lo que ve el trabajador con sesión iniciada -->
+          <div id="rcFormulario" hidden>
+            <p class="lead">
+              Cuéntanos qué pasó y a qué área va dirigido. Puedes adjuntar una
+              foto o un video como evidencia.
+            </p>
+            <p class="note">
+              Sesión iniciada como <b id="rcUsuario"></b> ·
+              <button type="button" class="enlace" id="rcSalir">
+                Cerrar sesión
+              </button>
+            </p>
+            <form id="reclamoForm" class="reclamo">
+              <label
+                >Área del reclamo
+                <select name="area" required>
+                  <option value="">Elige un área</option>
+                </select>
+              </label>
+              <label
+                >Tu nombre (opcional)
+                <input name="nombre" autocomplete="name" />
+              </label>
+              <label class="full"
+                >Motivo del reclamo
+                <textarea
+                  name="motivo"
+                  rows="5"
+                  required
+                  minlength="5"
+                  maxlength="3000"
+                  placeholder="Explica qué ocurrió, cuándo y dónde."
+                ></textarea>
+              </label>
+              <label class="full"
+                >Foto o video (opcional, máximo 50 MB)
+                <input type="file" name="archivo" accept="image/*,video/*" />
+              </label>
+              <div class="acciones full">
+                <button class="btn" type="submit" id="rcEnviar">
+                  Enviar reclamo
+                </button>
+              </div>
+              <p class="aviso full" id="rcEstado" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- ===== Contacto ===== -->
-      <section class="tint" id="contacto">
+      <section id="contacto">
         <div class="wrap">
           <h2>Contacto</h2>
           <p class="lead">Escríbenos o visítanos en la planta.</p>
@@ -197,6 +297,8 @@
     <!-- Foto ampliada -->
     <div id="lb" role="dialog" aria-label="Foto ampliada"><img alt="" /></div>
 
+    <!-- Primero Supabase y después tu script, en este orden -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
   </body>
 </html>
