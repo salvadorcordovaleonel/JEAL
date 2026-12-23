@@ -48,7 +48,7 @@ const JOBS = [
       "Verificar y enviar los comprobantes",
       "Clasificar y archivar",
     ],
-    c: "999888777",
+    c: "912253490",
     img: "",
   },
   {
@@ -59,9 +59,12 @@ const JOBS = [
     h: "",
     l: "Andahuaylas",
     b: [],
-    r: ["Experiencia en molienda o flotación", "Cumplir las normas de seguridad"],
+    r: [
+      "Experiencia en molienda o flotación",
+      "Cumplir las normas de seguridad",
+    ],
     f: [],
-    c: "rrhh@ejemplo.com",
+    c: "leoneldiegosc12@gmail.com",
     img: "",
   },
   // >>> Pega aquí tu oferta de FLOTADOR <<<
@@ -81,7 +84,15 @@ const CEL = [
 
 // ===== LIBRO DE RECLAMACIONES =====
 const RECLAMOS = {
-  areas: ["Comedor", "Cocina", "Servicios higiénicos", "Dormitorios", "Transporte", "Seguridad", "Otro"],
+  areas: [
+    "Comedor",
+    "Cocina",
+    "Servicios higiénicos",
+    "Dormitorios",
+    "Transporte",
+    "Seguridad",
+    "Otro",
+  ],
 };
 
 /* ============================================================
@@ -124,7 +135,12 @@ YEARS.forEach((y) => {
   const p = document.createElement("div");
   p.className = "anio cgrid";
   p.innerHTML = CEL.map(([nombre, fecha, carpeta]) => {
-    const texto = fecha && fecha.endsWith(",") ? fecha + " " + y : fecha ? fecha + " de " + y : y;
+    const texto =
+      fecha && fecha.endsWith(",")
+        ? fecha + " " + y
+        : fecha
+          ? fecha + " de " + y
+          : y;
     return `<div class="cel"><h3>${nombre}<small>${texto}</small></h3><div class="photos" data-key="${y}-${carpeta}"></div></div>`;
   }).join("");
   anios.appendChild(p);
@@ -143,7 +159,7 @@ function irAnio(i) {
 anioPrev.onclick = () => irAnio(anioIdx - 1);
 anioNext.onclick = () => irAnio(anioIdx + 1);
 anios.addEventListener("scroll", () =>
-  mostrarAnio(Math.round(anios.scrollLeft / anios.clientWidth))
+  mostrarAnio(Math.round(anios.scrollLeft / anios.clientWidth)),
 );
 mostrarAnio(0);
 
@@ -192,10 +208,15 @@ function addJob(j) {
   h.textContent = j.t;
   const m = document.createElement("div");
   m.className = "meta";
-  m.textContent = [j.a, j.k, j.d ? "Hasta el " + j.d : ""].filter(Boolean).join(", ");
+  m.textContent = [j.a, j.k, j.d ? "Hasta el " + j.d : ""]
+    .filter(Boolean)
+    .join(", ");
   d.append(h, m);
 
-  [["Horario", j.h], ["Lugar", j.l]].forEach(([k, v]) => {
+  [
+    ["Horario", j.h],
+    ["Lugar", j.l],
+  ].forEach(([k, v]) => {
     if (v) {
       const p = document.createElement("div");
       p.className = "info";
@@ -206,7 +227,11 @@ function addJob(j) {
     }
   });
 
-  [["Beneficios", j.b], ["Requisitos", j.r], ["Funciones", j.f]].forEach(([k, arr]) => {
+  [
+    ["Beneficios", j.b],
+    ["Requisitos", j.r],
+    ["Funciones", j.f],
+  ].forEach(([k, arr]) => {
     if (!arr || !arr.length) return;
     const t = document.createElement("h4");
     t.textContent = k;
@@ -224,7 +249,8 @@ function addJob(j) {
   b.href = jobLink(j.c);
   b.target = "_blank";
   b.rel = "noopener";
-  b.textContent = (j.c.includes("@") ? "Enviar CV a " : "Enviar CV por WhatsApp al ") + j.c;
+  b.textContent =
+    (j.c.includes("@") ? "Enviar CV a " : "Enviar CV por WhatsApp al ") + j.c;
   d.append(b);
 
   jobsBox.appendChild(d);
@@ -251,7 +277,8 @@ RECLAMOS.areas.forEach((a) => {
 function mostrar(sesion) {
   rcBloq.hidden = !!sesion;
   rcOk.hidden = !sesion;
-  if (sesion) document.getElementById("rcUsuario").textContent = sesion.user.email;
+  if (sesion)
+    document.getElementById("rcUsuario").textContent = sesion.user.email;
 }
 
 async function revisarSesion() {
@@ -315,16 +342,34 @@ rcForm.onsubmit = async (e) => {
   if (archivo) {
     if (archivo.size > 50 * 1024 * 1024) {
       rcEstado.className = "aviso full error";
-      rcEstado.textContent = "El archivo pesa más de 50 MB. Usa uno más corto o más liviano.";
+      rcEstado.textContent =
+        "El archivo pesa más de 50 MB. Usa uno más corto o más liviano.";
       rcEnviar.disabled = false;
       return;
     }
     const limpio = archivo.name.replace(/[^\w.\-]/g, "_");
-    ruta = sesion.user.id + "/" + Date.now() + "-" + limpio;
+    const { data: perfil } = await db
+      .from("trabajadores")
+      .select("codigo")
+      .maybeSingle();
+    if (!perfil) {
+      rcEstado.className = "aviso full error";
+      rcEstado.textContent =
+        "Tu cuenta aún no tiene código de trabajador. Habla con el administrador.";
+      rcEnviar.disabled = false;
+      return;
+    }
+    const fecha = new Date()
+      .toISOString()
+      .slice(0, 19)
+      .replace("T", "_")
+      .replace(/:/g, "");
+    ruta = perfil.codigo + "/" + fecha + "-" + limpio;
     const { error } = await db.storage.from("evidencias").upload(ruta, archivo);
     if (error) {
       rcEstado.className = "aviso full error";
-      rcEstado.textContent = "No se pudo subir la foto o el video. Intenta de nuevo.";
+      rcEstado.textContent =
+        "No se pudo subir la foto o el video. Intenta de nuevo.";
       rcEnviar.disabled = false;
       return;
     }
@@ -339,7 +384,8 @@ rcForm.onsubmit = async (e) => {
 
   if (error) {
     rcEstado.className = "aviso full error";
-    rcEstado.textContent = "No se pudo enviar el reclamo. Intenta de nuevo o habla con el administrador.";
+    rcEstado.textContent =
+      "No se pudo enviar el reclamo. Intenta de nuevo o habla con el administrador.";
   } else {
     rcForm.reset();
     rcEstado.className = "aviso full ok";
